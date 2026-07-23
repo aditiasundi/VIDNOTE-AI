@@ -211,7 +211,5 @@ pytest
 ```
 
 It checks that the homepage and dashboard load, that YouTube URLs are validated correctly, that unsupported file uploads are rejected, and that unknown jobs return a friendly 404 instead of crashing.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+## Author
+ADITI C ASUNDI
