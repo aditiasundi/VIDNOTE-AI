@@ -11,7 +11,7 @@ VidNote AI is a full-stack study assistant built with Flask and the OpenAI API. 
 
 ## Demo
 
-_Add your deployed demo link here once you have one, e.g. `https://your-deployment-url.com`._
+https://vidnote-ai-three.vercel.app/
 
 ## Screenshots
 
