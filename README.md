@@ -147,59 +147,6 @@ Then open your browser to **http://127.0.0.1:5000**.
 
 ---
 
-## HOW TO RUN VIDNOTE AI IN VS CODE — STEP BY STEP
-
-1. **Install prerequisites** — [Python 3.10+](https://www.python.org/downloads/), [VS Code](https://code.visualstudio.com/), and [Git](https://git-scm.com/downloads). While installing Python on Windows, check the box that says "Add Python to PATH".
-2. **Get the project files** — either `git clone YOUR_REPOSITORY_URL` in a terminal, or download/extract the ZIP, into a folder such as `C:\Projects\VidNote-AI`.
-3. **Open the folder in VS Code** — `File → Open Folder…` and select `VidNote-AI`.
-4. **Open a terminal in VS Code** — `Terminal → New Terminal`. It should already be inside the `VidNote-AI` folder.
-5. **Create a virtual environment**:
-   ```bash
-   python -m venv venv
-   ```
-6. **Activate it**:
-   ```bash
-   venv\Scripts\activate
-   ```
-   You'll see `(venv)` appear at the start of the terminal line — that means it worked.
-7. **Install the dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-8. **Create your `.env` file** — copy `.env.example`, rename the copy to `.env`, and paste in your real `OPENAI_API_KEY` (see the Installation section above).
-9. **Run the app**:
-   ```bash
-   python app.py
-   ```
-10. **Open the app** — VS Code's terminal will show something like `Running on http://127.0.0.1:5000`. Ctrl+click that link, or paste it into your browser.
-11. **Stop the app** anytime with `Ctrl + C` in the terminal.
-
-## HOW TO UPLOAD VIDNOTE AI TO GITHUB — STEP BY STEP
-
-1. **Create a GitHub account** if you don't have one, at [github.com](https://github.com).
-2. **Create a new repository** — click the `+` icon (top right) → `New repository`. Name it `VidNote-AI`, leave it public or private as you prefer, and **don't** initialize it with a README (you already have one).
-3. **Open a terminal in your project folder** (VS Code's terminal is fine) and check `.env` is NOT tracked:
-   ```bash
-   git status
-   ```
-   You should not see `.env` listed — `.gitignore` already excludes it.
-4. **Initialize git** (skip this step if you used `git clone` earlier):
-   ```bash
-   git init
-   ```
-5. **Stage and commit your files**:
-   ```bash
-   git add .
-   git commit -m "Initial commit: VidNote AI"
-   ```
-6. **Connect your local project to the GitHub repository** (replace the URL with the one GitHub gave you after step 2):
-   ```bash
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/VidNote-AI.git
-   git push -u origin main
-   ```
-7. **Refresh your GitHub repository page** — your files should now appear there.
-8. **Double-check `.env` is not on GitHub.** If you ever accidentally commit it, immediately rotate/regenerate your OpenAI API key from the OpenAI dashboard, since it's now compromised.
 
 ## Testing
 
