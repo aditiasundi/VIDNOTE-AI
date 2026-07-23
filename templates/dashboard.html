@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — VidNote AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+
+<div class="bg-blobs" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+</div>
+
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34">
+          <rect x="2" y="8" width="24" height="24" rx="7" fill="url(#dashGrad)"/>
+          <path d="M12 15.5v9l8-4.5-8-4.5z" fill="#fff"/>
+          <circle cx="30" cy="10" r="8" fill="#fff"/>
+          <path d="M30 5.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="url(#dashGrad)"/>
+          <defs>
+            <linearGradient id="dashGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0" stop-color="#A78BFA"/>
+              <stop offset="1" stop-color="#F5A8D0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="logo-text">VidNote <span class="accent">AI</span></span>
+    </a>
+    <a href="/" class="btn btn-ghost nav-cta">← Back Home</a>
+  </div>
+</header>
+
+<main class="dashboard-main">
+  <div class="container">
+
+    <!-- ============ STEP 1: INPUT ============ -->
+    <section id="inputSection" class="panel-section">
+      <div class="section-head left">
+        <span class="eyebrow">Step 1</span>
+        <h1>Bring a video, get a study kit</h1>
+        <p>Paste a YouTube link or upload a file to get started.</p>
+      </div>
+
+      <div class="input-grid">
+        <div class="glass-card input-card">
+          <h3><span class="input-icon">🔗</span> Paste YouTube URL</h3>
+          <p class="input-help">Works best on videos with captions/subtitles enabled.</p>
+          <input type="text" id="youtubeUrl" class="text-input" placeholder="Paste your YouTube video link here...">
+          <button id="processYoutubeBtn" class="btn btn-primary btn-block">Process Video</button>
+        </div>
+
+        <div class="glass-card input-card">
+          <h3><span class="input-icon">📁</span> Upload File</h3>
+          <p class="input-help">Supports MP4, MOV, MKV, WEBM, MP3, WAV, M4A (max 200MB).</p>
+          <label for="fileInput" class="dropzone" id="dropzone">
+            <span id="dropzoneText">Click to choose a file, or drag it here</span>
+          </label>
+          <input type="file" id="fileInput" accept=".mp4,.mov,.mkv,.webm,.mp3,.wav,.m4a" hidden>
+          <div class="upload-progress" id="uploadProgress" hidden>
+            <div class="upload-progress-bar" id="uploadProgressBar"></div>
+          </div>
+          <button id="processUploadBtn" class="btn btn-primary btn-block">Upload &amp; Process</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROCESSING SCREEN ============ -->
+    <section id="processingSection" class="panel-section" hidden>
+      <div class="glass-card processing-card">
+        <div class="loader" aria-hidden="true"></div>
+        <h2>Working on it…</h2>
+        <ul class="processing-steps" id="processingSteps">
+          <li data-step="detect">🎥 Video detected</li>
+          <li data-step="audio">🎧 Processing audio</li>
+          <li data-step="transcript">📝 Extracting transcript</li>
+          <li data-step="ai">🧠 AI is generating notes</li>
+          <li data-step="materials">✨ Creating study materials</li>
+        </ul>
+        <p class="processing-hint">This usually takes under a minute depending on video length.</p>
+      </div>
+    </section>
+
+    <!-- ============ ERROR STATE ============ -->
+    <section id="errorSection" class="panel-section" hidden>
+      <div class="glass-card error-card">
+        <div class="error-icon">😕</div>
+        <h2>Oops! Something went wrong</h2>
+        <p id="errorMessage">We couldn't process this video. Please check the URL and try again.</p>
+        <button id="retryBtn" class="btn btn-primary">Try Again</button>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS DASHBOARD ============ -->
+    <section id="resultsSection" class="panel-section" hidden>
+      <div class="results-header">
+        <div>
+          <span class="eyebrow" id="resultSource">Processed</span>
+          <h2 id="resultTitle">Video Title</h2>
+        </div>
+        <div class="results-actions">
+          <select id="languageSelect" class="lang-select">
+            <option value="en">🇬🇧 English</option>
+            <option value="kn">🇮🇳 Kannada</option>
+            <option value="hi">🇮🇳 Hindi</option>
+            <option value="ta">🇮🇳 Tamil</option>
+            <option value="te">🇮🇳 Telugu</option>
+            <option value="ml">🇮🇳 Malayalam</option>
+          </select>
+          <button id="resetBtn" class="btn btn-ghost">🔄 New Video</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="summary">Summary</button>
+        <button class="tab-btn" data-tab="notes">Smart Notes</button>
+        <button class="tab-btn" data-tab="keypoints">Key Points</button>
+        <button class="tab-btn" data-tab="quiz">Quiz</button>
+        <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+        <button class="tab-btn" data-tab="chapters">Chapters</button>
+        <button class="tab-btn" data-tab="transcript">Transcript</button>
+      </div>
+
+      <div class="tab-panels">
+
+        <!-- SUMMARY -->
+        <div class="tab-panel active" id="panel-summary">
+          <div class="panel-toolbar">
+            <button class="icon-btn speak-btn" data-target="summary">🔊 Listen</button>
+            <button class="icon-btn copy-btn" data-target="summary">📋 Copy</button>
+            <button class="icon-btn download-btn" data-target="summary">⬇️ Download</button>
+          </div>
+          <div class="content-box" id="content-summary">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- NOTES -->
+        <div class="tab-panel" id="panel-notes">
+          <div class="panel-toolbar">
+            <button class="icon-btn speak-btn" data-target="notes">🔊 Listen</button>
+            <button class="icon-btn copy-btn" data-target="notes">📋 Copy</button>
+            <button class="icon-btn download-btn" data-target="notes">⬇️ Download</button>
+          </div>
+          <div class="content-box" id="content-notes">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- KEY POINTS -->
+        <div class="tab-panel" id="panel-keypoints">
+          <div class="panel-toolbar">
+            <button class="icon-btn copy-btn" data-target="keypoints">📋 Copy</button>
+            <button class="icon-btn download-btn" data-target="keypoints">⬇️ Download</button>
+          </div>
+          <div class="content-box" id="content-keypoints">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- QUIZ -->
+        <div class="tab-panel" id="panel-quiz">
+          <div class="panel-toolbar">
+            <span class="quiz-score" id="quizScore" hidden></span>
+            <button class="icon-btn" id="quizRetakeBtn" hidden>🔁 Retake Quiz</button>
+          </div>
+          <div class="content-box" id="content-quiz">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- FLASHCARDS -->
+        <div class="tab-panel" id="panel-flashcards">
+          <div class="panel-toolbar">
+            <span class="flashcard-hint">Click a card to flip it</span>
+          </div>
+          <div class="content-box flashcard-grid" id="content-flashcards">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- CHAPTERS -->
+        <div class="tab-panel" id="panel-chapters">
+          <div class="panel-toolbar">
+            <button class="icon-btn copy-btn" data-target="chapters">📋 Copy</button>
+          </div>
+          <div class="content-box" id="content-chapters">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+        <!-- TRANSCRIPT -->
+        <div class="tab-panel" id="panel-transcript">
+          <div class="panel-toolbar">
+            <button class="icon-btn copy-btn" data-target="transcript">📋 Copy</button>
+            <button class="icon-btn download-btn" data-target="transcript">⬇️ Download</button>
+          </div>
+          <div class="content-box transcript-box" id="content-transcript">
+            <div class="skeleton-loader"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidNote AI — Turn Any Video Into Smart Notes</title>
+<meta name="description" content="Paste a YouTube link or upload a video. VidNote AI turns it into summaries, notes, quizzes and flashcards in seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="bg-blobs" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34">
+          <rect x="2" y="8" width="24" height="24" rx="7" fill="url(#navGrad)"/>
+          <path d="M12 15.5v9l8-4.5-8-4.5z" fill="#fff"/>
+          <circle cx="30" cy="10" r="8" fill="#fff"/>
+          <path d="M30 5.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="url(#navGrad)"/>
+          <defs>
+            <linearGradient id="navGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0" stop-color="#A78BFA"/>
+              <stop offset="1" stop-color="#F5A8D0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span class="logo-text">VidNote <span class="accent">AI</span></span>
+    </a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#about">About</a>
+    </nav>
+
+    <a href="/dashboard" class="btn btn-primary nav-cta">Get Started</a>
+
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">✨ AI Study Assistant for Students</span>
+        <h1>Turn Any Video Into <span class="text-gradient">Smart Notes</span> With AI</h1>
+        <p class="hero-sub">
+          Upload a video or paste a YouTube link. VidNote AI transforms long educational
+          content into concise notes, summaries, flashcards, and quizzes in seconds.
+        </p>
+        <div class="hero-actions">
+          <a href="/dashboard" class="btn btn-primary btn-lg">Try VidNote AI</a>
+          <a href="#features" class="btn btn-ghost btn-lg">Explore Features</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>7</strong><span>Study formats</span></div>
+          <div><strong>6</strong><span>Languages</span></div>
+          <div><strong>&lt;60s</strong><span>Avg. processing</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="glass-card float-card card-a">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20" stroke="#7C3AED" stroke-width="1.6" stroke-linecap="round" opacity=".35"/><circle cx="12" cy="12" r="9" stroke="#7C3AED" stroke-width="1.6"/></svg>
+          <span>AI Summary ready</span>
+        </div>
+        <div class="glass-card float-card card-b">
+          <span class="dot dot-pink"></span> Quiz: 8 questions
+        </div>
+        <div class="hero-video-mock">
+          <div class="hero-video-top">
+            <span class="rec-dot"></span> Processing video…
+          </div>
+          <div class="hero-video-bars">
+            <span style="--h:40%"></span><span style="--h:75%"></span><span style="--h:55%"></span>
+            <span style="--h:90%"></span><span style="--h:65%"></span><span style="--h:30%"></span>
+            <span style="--h:80%"></span><span style="--h:50%"></span>
+          </div>
+          <div class="hero-video-caption">🧠 Generating structured notes…</div>
+        </div>
+        <div class="glass-card float-card card-c">
+          <span class="dot dot-blue"></span> Flashcards created
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Features</span>
+        <h2>Everything you need to study smarter</h2>
+        <p>One video in, a full study kit out.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon grad-1">📝</div>
+          <h3>AI Summarizer</h3>
+          <p>Convert long videos into concise, easy-to-skim summaries — short or detailed.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-2">📚</div>
+          <h3>Smart Notes</h3>
+          <p>Well-structured notes with headings, bullet points, and key definitions.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-3">💡</div>
+          <h3>Key Points</h3>
+          <p>The most important, exam-relevant concepts extracted automatically.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-1">🧩</div>
+          <h3>AI Quiz Generator</h3>
+          <p>Multiple-choice questions with explanations, so you can test yourself instantly.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-2">🃏</div>
+          <h3>Flashcards</h3>
+          <p>Flippable question-and-answer flashcards, perfect for quick revision.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-3">⏱️</div>
+          <h3>Video Chapters</h3>
+          <p>Automatic timestamps and chapter titles whenever transcript timing is available.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-1">🌍</div>
+          <h3>Multi-Language Support</h3>
+          <p>Translate notes and summaries into English, Kannada, Hindi, Tamil, Telugu, or Malayalam.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon grad-2">⬇️</div>
+          <h3>Download &amp; Copy</h3>
+          <p>Copy any section or download your notes as a text file to keep offline.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">How It Works</span>
+        <h2>From video to study kit in three steps</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h3>Paste or upload</h3>
+          <p>Drop in a YouTube link, or upload an MP4, MP3, WAV, or M4A file.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h3>AI processes it</h3>
+          <p>VidNote AI extracts the transcript and reads through the entire video.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h3>Study smarter</h3>
+          <p>Get summaries, notes, key points, quizzes, flashcards, and chapters instantly.</p>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <div>
+          <h3>Ready to save hours of note-taking?</h3>
+          <p>It's free to try — just bring a video.</p>
+        </div>
+        <a href="/dashboard" class="btn btn-primary btn-lg">Try VidNote AI</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="container about-inner">
+      <div>
+        <span class="eyebrow">About</span>
+        <h2>Built for students, by design</h2>
+        <p>
+          VidNote AI exists to close the gap between watching a lecture and actually
+          remembering it. Instead of pausing every few seconds to scribble notes,
+          let the video play — and let AI turn it into a study kit you can revise from later.
+        </p>
+        <p>
+          This project is fully open source and built as a learning-friendly reference
+          for students exploring full-stack AI development with Flask and the OpenAI API.
+        </p>
+      </div>
+      <div class="about-card glass-card">
+        <div class="about-row"><span>🎯</span> Designed for real study workflows</div>
+        <div class="about-row"><span>🔓</span> Open source, MIT licensed</div>
+        <div class="about-row"><span>🔒</span> Your API key, your data</div>
+        <div class="about-row"><span>🌐</span> Works with any language captioned video</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="logo footer-logo">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="26" height="26">
+          <rect x="2" y="8" width="24" height="24" rx="7" fill="url(#footGrad)"/>
+          <path d="M12 15.5v9l8-4.5-8-4.5z" fill="#fff"/>
+          <defs>
+            <linearGradient id="footGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0" stop-color="#A78BFA"/>
+              <stop offset="1" stop-color="#F5A8D0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </span>
+      <span>VidNote AI</span>
+    </div>
+    <p>© 2026 VidNote AI. Built as an open-source student project.</p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
