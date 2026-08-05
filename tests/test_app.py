@@ -111,3 +111,47 @@ def test_generate_unknown_content_type(client):
     # the same way once a job exists; here we confirm the 404 path first.
     resp = client.post("/api/generate/does-not-exist/not-a-real-type")
     assert resp.status_code == 404
+
+
+# ---------------------------------------------------------------------
+# Transcript fetching mock tests
+# ---------------------------------------------------------------------
+
+class MockTranscript:
+    def __init__(self, segments):
+        self.segments = segments
+
+    def fetch(self):
+        return self.segments
+
+
+class MockTranscriptList:
+    def __init__(self, transcripts):
+        self.transcripts = transcripts
+
+    def find_transcript(self, languages):
+        return self.transcripts[0]
+
+
+def test_get_transcript_success(monkeypatch):
+    dummy_segments = [
+        {"start": 0.0, "duration": 2.0, "text": "Hello world"},
+        {"start": 2.0, "duration": 3.0, "text": "This is a test"},
+    ]
+    mock_list = MockTranscriptList([MockTranscript(dummy_segments)])
+
+    monkeypatch.setattr(
+        transcript_service.YouTubeTranscriptApi,
+        "list_transcripts",
+        lambda video_id: mock_list,
+    )
+    monkeypatch.setattr(
+        transcript_service,
+        "get_video_title",
+        lambda video_id: "Dummy Title",
+    )
+
+    result = transcript_service.get_transcript("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+    assert result["title"] == "Dummy Title"
+    assert result["full_text"] == "Hello world This is a test"
+    assert result["segments"] == dummy_segments

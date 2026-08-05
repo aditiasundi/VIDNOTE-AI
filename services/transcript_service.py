@@ -101,7 +101,7 @@ def get_transcript(url: str) -> dict:
         )
 
     segments = [
-        {"start": item.start, "duration": item.duration, "text": item.text}
+        {"start": item["start"], "duration": item["duration"], "text": item["text"]}
         for item in fetched
     ]
     full_text = " ".join(seg["text"] for seg in segments).strip()
