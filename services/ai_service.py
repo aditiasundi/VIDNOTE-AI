@@ -190,14 +190,28 @@ def generate_chapters(transcript_segments: list) -> list:
     if not transcript_segments:
         return []
 
-    # Build a compact, timestamped version of the transcript for the model.
+    # PERFORMANCE OPTIMIZATION: Stop formatting and building transcript lines early
+    # if the length of the timestamped text exceeds MAX_TRANSCRIPT_CHARS.
+    # This reduces time complexity from O(N) to O(K) where K is the number of
+    # segments that actually fit the prompt window (saving CPU & memory overhead for long videos).
     lines = []
+    current_length = 0
+    truncated = False
     for seg in transcript_segments:
         mins = int(seg["start"] // 60)
         secs = int(seg["start"] % 60)
-        lines.append(f"[{mins:02d}:{secs:02d}] {seg['text']}")
+        line = f"[{mins:02d}:{secs:02d}] {seg['text']}"
+        # Account for the newline separator that joins lines
+        line_length = len(line) + (1 if lines else 0)
+        if current_length + line_length > MAX_TRANSCRIPT_CHARS:
+            truncated = True
+            break
+        lines.append(line)
+        current_length += line_length
+
     timestamped_text = "\n".join(lines)
-    timestamped_text = _trim(timestamped_text)
+    if truncated:
+        timestamped_text += "\n\n[Transcript truncated for length]"
 
     system = (
         "You are VidNote AI. You divide a timestamped video transcript into "

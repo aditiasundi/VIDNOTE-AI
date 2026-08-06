@@ -275,11 +275,21 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    // PERFORMANCE OPTIMIZATION: Organize state.cache by language (state.cache[lang][tab])
+    // to avoid redundant network requests and server-side translation overhead
+    // when switching between different languages. This allows instantaneous (0ms) language switching.
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+    if (state.cache[state.lang][tab]) {
+      render(tab, state.cache[state.lang][tab]);
       return;
     }
     if (tab === "transcript") {
+      if (state.cache.transcript) {
+        render("transcript", state.cache.transcript);
+        return;
+      }
       await loadTranscript();
       return;
     }
@@ -304,7 +314,8 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      // PERFORMANCE OPTIMIZATION: Cache the response under the current active language
+      state.cache[state.lang][tab] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -319,6 +330,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
+      // PERFORMANCE OPTIMIZATION: Cache transcript language-agnostically since the transcript tab content doesn't translate
       state.cache.transcript = data;
       render("transcript", data);
     } catch (err) {
@@ -335,7 +347,9 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
+    // PERFORMANCE OPTIMIZATION: We no longer wipe state.cache completely on language change.
+    // Instead, loadTabContent will load from the per-language cache if available,
+    // avoiding redundant API calls and providing an instantaneous language switch.
     resetPanelLoading(state.activeTab);
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");

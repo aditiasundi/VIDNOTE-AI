@@ -155,3 +155,36 @@ def test_get_transcript_success(monkeypatch):
     assert result["title"] == "Dummy Title"
     assert result["full_text"] == "Hello world This is a test"
     assert result["segments"] == dummy_segments
+
+
+def test_generate_chapters_truncation(monkeypatch):
+    # Test that generate_chapters correctly truncates long transcripts early
+    # without running mock OpenAI API calls.
+    from services.ai_service import generate_chapters
+
+    # Create segments that definitely exceed the limit (which is 45000 chars)
+    # A single segment of 50000 characters
+    long_text = "x" * 50000
+    segments = [{"start": 10.0, "text": long_text}]
+
+    # We monkeypatch the OpenAI call in case it is executed,
+    # but since it expects to fetch _chat_json, let's mock _chat_json.
+    # We want to check what timestamped_text is sent.
+    captured_user_prompt = None
+
+    def mock_chat_json(system_prompt, user_prompt):
+        nonlocal captured_user_prompt
+        captured_user_prompt = user_prompt
+        return {"chapters": []}
+
+    monkeypatch.setattr("services.ai_service._chat_json", mock_chat_json)
+
+    res = generate_chapters(segments)
+
+    # If the early-break works, the prompt should NOT contain the 50000 character segment text
+    # because it exceeds MAX_TRANSCRIPT_CHARS. So captured_user_prompt should be short (only system template / empty / truncated indicator).
+    # Since the very first segment has 50000 characters, current_length + len(line) would be 50000+,
+    # so it should break immediately and result in an empty lines list with truncated suffix.
+    assert captured_user_prompt is not None
+    assert "xxxxxxxxxx" not in captured_user_prompt
+    assert "[Transcript truncated for length]" in captured_user_prompt
