@@ -33,7 +33,11 @@ function initDashboard() {
     source: "",
     hasTimestamps: false,
     lang: "en",
-    cache: {},        // contentType -> rendered data (in current language)
+    // Hierarchical cache: state.cache[lang][tab] for multilingual content
+    // and state.cache["_transcript"] for language-independent transcripts.
+    // This allows instant, 0ms switching between languages and tabs without
+    // any redundant backend / OpenAI API roundtrips.
+    cache: {},
     activeTab: "summary",
     quizAnswered: {},
   };
@@ -233,7 +237,7 @@ function initDashboard() {
     state.title = data.title;
     state.source = data.source;
     state.hasTimestamps = data.has_timestamps;
-    state.cache = {};
+    state.cache = {}; // Clear cache completely for the new processed video/job
     state.quizAnswered = {};
     state.lang = "en";
     languageSelect.value = "en";
@@ -275,8 +279,14 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    // If language level is not initialized, do it now
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+
+    // Check language-specific tab cache first
+    if (state.cache[state.lang][tab]) {
+      render(tab, state.cache[state.lang][tab]);
       return;
     }
     if (tab === "transcript") {
@@ -304,7 +314,8 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      // Cache under current language & tab
+      state.cache[state.lang][tab] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -312,6 +323,12 @@ function initDashboard() {
   }
 
   async function loadTranscript() {
+    // Transcript is language-independent. Check separate transcript cache key.
+    if (state.cache["_transcript"]) {
+      render("transcript", state.cache["_transcript"]);
+      return;
+    }
+
     try {
       const res = await fetch(`/api/transcript/${state.jobId}`);
       const data = await res.json();
@@ -319,7 +336,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
-      state.cache.transcript = data;
+      state.cache["_transcript"] = data;
       render("transcript", data);
     } catch (err) {
       document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", "Please try again.");
@@ -335,8 +352,17 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
-    resetPanelLoading(state.activeTab);
+
+    // Do not clear state.cache anymore.
+    // Only reset panel to loading state if we don't already have it cached in the target language.
+    const hasCachedContent = state.activeTab === "transcript"
+      ? !!state.cache["_transcript"]
+      : (state.cache[state.lang] && !!state.cache[state.lang][state.activeTab]);
+
+    if (!hasCachedContent) {
+      resetPanelLoading(state.activeTab);
+    }
+
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
   });
