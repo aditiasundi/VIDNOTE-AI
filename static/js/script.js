@@ -33,7 +33,7 @@ function initDashboard() {
     source: "",
     hasTimestamps: false,
     lang: "en",
-    cache: {},        // contentType -> rendered data (in current language)
+    cache: {},        // language -> contentType -> rendered data
     activeTab: "summary",
     quizAnswered: {},
   };
@@ -275,8 +275,11 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+    if (state.cache[state.lang][tab]) {
+      render(tab, state.cache[state.lang][tab]);
       return;
     }
     if (tab === "transcript") {
@@ -304,7 +307,7 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      state.cache[state.lang][tab] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -312,6 +315,13 @@ function initDashboard() {
   }
 
   async function loadTranscript() {
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+    if (state.cache[state.lang].transcript) {
+      render("transcript", state.cache[state.lang].transcript);
+      return;
+    }
     try {
       const res = await fetch(`/api/transcript/${state.jobId}`);
       const data = await res.json();
@@ -319,7 +329,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
-      state.cache.transcript = data;
+      state.cache[state.lang].transcript = data;
       render("transcript", data);
     } catch (err) {
       document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", "Please try again.");
@@ -335,8 +345,13 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
-    resetPanelLoading(state.activeTab);
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+    // Only show loading if we don't have this tab cached in the target language yet
+    if (!state.cache[state.lang][state.activeTab]) {
+      resetPanelLoading(state.activeTab);
+    }
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
   });
