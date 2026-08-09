@@ -33,7 +33,13 @@ function initDashboard() {
     source: "",
     hasTimestamps: false,
     lang: "en",
-    cache: {},        // contentType -> rendered data (in current language)
+    // Performance Optimization: Cache generated content hierarchically by language
+    // mapping `lang -> contentType -> data` to allow instant language toggling
+    // and completely avoid redundant API calls.
+    cache: {},
+    // Performance Optimization: Cache language-independent transcript separately
+    // to avoid redundant network fetches when toggling languages.
+    transcript: null,
     activeTab: "summary",
     quizAnswered: {},
   };
@@ -234,6 +240,7 @@ function initDashboard() {
     state.source = data.source;
     state.hasTimestamps = data.has_timestamps;
     state.cache = {};
+    state.transcript = null; // Clear cached transcript for the new video
     state.quizAnswered = {};
     state.lang = "en";
     languageSelect.value = "en";
@@ -275,14 +282,27 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
-      return;
-    }
+    // Transcript is language-independent, cache it separately to prevent redundant fetches
     if (tab === "transcript") {
-      await loadTranscript();
+      if (state.transcript) {
+        render("transcript", state.transcript);
+      } else {
+        await loadTranscript();
+      }
       return;
     }
+
+    // Ensure state.cache has the language initialized
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+
+    // Instant rendering if the tab's content is already cached in the active language
+    if (state.cache[state.lang][tab]) {
+      render(tab, state.cache[state.lang][tab]);
+      return;
+    }
+
     if (tab === "chapters" && !state.hasTimestamps) {
       document.getElementById("content-chapters").innerHTML = emptyState(
         "⏱️", "No timestamps available", "Chapters need timed captions, which are only available for YouTube videos with captions."
@@ -304,7 +324,9 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+
+      // Store in language-specific cache before rendering
+      state.cache[state.lang][tab] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -319,7 +341,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
-      state.cache.transcript = data;
+      state.transcript = data;
       render("transcript", data);
     } catch (err) {
       document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", "Please try again.");
@@ -335,8 +357,17 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
-    resetPanelLoading(state.activeTab);
+
+    // Performance Optimization: If the active tab content is already cached in the target language
+    // (or is the language-independent transcript), don't reset the loading skeleton to prevent UI flicker
+    // and achieve a visually instant transition.
+    const isCached = (state.activeTab === "transcript" && state.transcript) ||
+                     (state.cache[state.lang] && state.cache[state.lang][state.activeTab]);
+
+    if (!isCached) {
+      resetPanelLoading(state.activeTab);
+    }
+
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
   });
