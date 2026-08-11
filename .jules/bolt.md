@@ -1,0 +1,3 @@
+## 2025-02-14 - [Hierarchical Frontend Caching across Languages]
+**Learning:** For a multi-lingual educational study kit tool like VidNote AI, wiping the frontend content cache upon language toggle causes severe performance degradation, high user waiting time, and unnecessary API request volume. Moving from a flat `state.cache` scheme to a hierarchical `state.cache[lang][tab]` scheme eliminates repeat backend API calls when users toggle back and forth between languages. Separating language-independent transcript into its own cache `state.transcript` also prevents redundant fetches.
+**Action:** Always verify client-side state lifecycles and cache structures, especially in single-page multi-language client components.
