@@ -33,7 +33,8 @@ function initDashboard() {
     source: "",
     hasTimestamps: false,
     lang: "en",
-    cache: {},        // contentType -> rendered data (in current language)
+    cache: {},        // language -> { contentType -> rendered data }
+    transcript: null, // cached transcript data (independent of language selection)
     activeTab: "summary",
     quizAnswered: {},
   };
@@ -234,6 +235,7 @@ function initDashboard() {
     state.source = data.source;
     state.hasTimestamps = data.has_timestamps;
     state.cache = {};
+    state.transcript = null;
     state.quizAnswered = {};
     state.lang = "en";
     languageSelect.value = "en";
@@ -275,10 +277,6 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
-      return;
-    }
     if (tab === "transcript") {
       await loadTranscript();
       return;
@@ -290,13 +288,20 @@ function initDashboard() {
       return;
     }
 
+    // Check language-specific cache first
+    const lang = state.lang || "en";
+    if (state.cache[lang] && state.cache[lang][tab]) {
+      render(tab, state.cache[lang][tab]);
+      return;
+    }
+
     try {
-      const endpoint = state.lang === "en"
+      const endpoint = lang === "en"
         ? `/api/generate/${state.jobId}/${tab}`
         : `/api/translate/${state.jobId}/${tab}`;
-      const options = state.lang === "en"
+      const options = lang === "en"
         ? { method: "POST" }
-        : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: state.lang }) };
+        : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: lang }) };
 
       const res = await fetch(endpoint, options);
       const data = await res.json();
@@ -304,7 +309,10 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      if (!state.cache[lang]) {
+        state.cache[lang] = {};
+      }
+      state.cache[lang][tab] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -312,6 +320,10 @@ function initDashboard() {
   }
 
   async function loadTranscript() {
+    if (state.transcript) {
+      render("transcript", state.transcript);
+      return;
+    }
     try {
       const res = await fetch(`/api/transcript/${state.jobId}`);
       const data = await res.json();
@@ -319,7 +331,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
-      state.cache.transcript = data;
+      state.transcript = data;
       render("transcript", data);
     } catch (err) {
       document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", "Please try again.");
@@ -335,7 +347,7 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
+    // We no longer clear state.cache completely, enabling seamless tab/language transitions
     resetPanelLoading(state.activeTab);
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");

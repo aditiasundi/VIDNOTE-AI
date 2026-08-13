@@ -1,0 +1,3 @@
+## 2026-08-13 - [Hierarchical Cache Optimization in Frontend]
+**Learning:** In a single-page application that translates content via an AI service, wiping the entire local state cache when a language change occurs causes heavy, redundant network and AI generation/translation load. Implementing a hierarchical cache indexed by target language `state.cache[lang][tab]` and a dedicated language-independent `state.transcript` cache guarantees instant tab and language toggling with zero extra network traffic.
+**Action:** When designing a multi-tab application with translation features, always structure the cache as `cache[lang][tab]` rather than flattening it, and separate fully independent properties (like raw transcripts) to prevent redundant data fetching.
