@@ -1,0 +1,3 @@
+## 2025-08-14 - Hierarchical Translation & Transcript Caching
+**Learning:** Wiping the entire frontend cache when a user changes the target language causes severe performance degradation, as switching back to English (or any previously loaded language) triggers redundant API calls and latency. Additionally, caching transcripts separately from translated content prevents fetching the same language-independent transcript on every tab click.
+**Action:** Implement hierarchical caching (`state.cache[lang][tab]`) for translated/generated content to support instant toggling, and introduce `state.transcript` to store language-independent transcript text locally.
