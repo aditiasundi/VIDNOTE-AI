@@ -275,8 +275,13 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    // Ensure cache bucket for current language exists
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+
+    if (state.cache[state.lang][tab]) {
+      render(tab, state.cache[state.lang][tab]);
       return;
     }
     if (tab === "transcript") {
@@ -304,7 +309,7 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      state.cache[state.lang][tab] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -312,6 +317,21 @@ function initDashboard() {
   }
 
   async function loadTranscript() {
+    // Transcripts are language-independent (or fetched directly), cached per lang container
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+
+    // Check if we already have the transcript cached in the current language context or base english
+    if (state.cache[state.lang]["transcript"]) {
+      render("transcript", state.cache[state.lang]["transcript"]);
+      return;
+    } else if (state.cache["en"] && state.cache["en"]["transcript"]) {
+      state.cache[state.lang]["transcript"] = state.cache["en"]["transcript"];
+      render("transcript", state.cache[state.lang]["transcript"]);
+      return;
+    }
+
     try {
       const res = await fetch(`/api/transcript/${state.jobId}`);
       const data = await res.json();
@@ -319,7 +339,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
-      state.cache.transcript = data;
+      state.cache[state.lang]["transcript"] = data;
       render("transcript", data);
     } catch (err) {
       document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", "Please try again.");
@@ -331,12 +351,17 @@ function initDashboard() {
   }
 
   // -------------------------------------------------------
-  // Language selector — re-fetch active (and cached) tabs translated
+  // Language selector — retain cache across languages for instant switching
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
-    resetPanelLoading(state.activeTab);
+    if (!state.cache[state.lang]) {
+      state.cache[state.lang] = {};
+    }
+    // Only show loading state if the active tab is not already cached in this language
+    if (!state.cache[state.lang][state.activeTab]) {
+      resetPanelLoading(state.activeTab);
+    }
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
   });

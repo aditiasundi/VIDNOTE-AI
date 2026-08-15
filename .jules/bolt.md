@@ -1,0 +1,3 @@
+## 2025-05-18 - Language-Hierarchical Client Caching
+**Learning:** In VidNote AI's frontend (`static/js/script.js`), language selection previously cleared `state.cache` on every dropdown change, forcing repeated API requests when switching back to already-translated content or switching between English and target languages. Partitioning `state.cache` by language (`state.cache[lang][tab]`) retains previously translated responses client-side and reduces network requests on repeated language toggles to zero.
+**Action:** When working on client-side state caching for multi-language or multi-variant APIs, always key caches hierarchically by variant/language to prevent cache thrashing on context switches.
