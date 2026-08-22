@@ -275,18 +275,27 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
-      return;
-    }
+    // Transcript is language-independent
     if (tab === "transcript") {
+      if (state.cache.transcript) {
+        render("transcript", state.cache.transcript);
+        return;
+      }
       await loadTranscript();
       return;
     }
+
     if (tab === "chapters" && !state.hasTimestamps) {
       document.getElementById("content-chapters").innerHTML = emptyState(
         "⏱️", "No timestamps available", "Chapters need timed captions, which are only available for YouTube videos with captions."
       );
+      return;
+    }
+
+    // Cache key incorporates selected language to prevent redundant translations/fetches
+    const cacheKey = `${state.lang}:${tab}`;
+    if (state.cache[cacheKey]) {
+      render(tab, state.cache[cacheKey]);
       return;
     }
 
@@ -304,7 +313,7 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      state.cache[cacheKey] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -335,8 +344,11 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
-    resetPanelLoading(state.activeTab);
+    const cacheKey = state.activeTab === "transcript" ? "transcript" : `${state.lang}:${state.activeTab}`;
+    // Only show skeleton loader if content is not already cached
+    if (!state.cache[cacheKey]) {
+      resetPanelLoading(state.activeTab);
+    }
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
   });
