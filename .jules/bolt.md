@@ -1,0 +1,3 @@
+## 2025-05-15 - Language-Aware Frontend Tab Content Caching
+**Learning:** In VidNote AI's client-side state architecture (`static/js/script.js`), clearing `state.cache` on language changes caused redundant API requests for both language-independent content (transcripts) and previously loaded translations. Keying cache items by `${state.lang}:${tab}` (and `"transcript"`) avoids unnecessary network roundtrips and API costs when users switch languages back and forth.
+**Action:** Always verify if client-side caches contain language-dependent vs. language-agnostic data before invalidating the entire cache object during user settings toggles.
