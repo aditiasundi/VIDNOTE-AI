@@ -275,8 +275,12 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    // Transcript is language-independent, while other content depends on state.lang
+    const cacheKey = tab === "transcript" ? "transcript" : `${state.lang}:${tab}`;
+
+    // Performance optimization: return cached result instantly if already fetched for this language
+    if (state.cache[cacheKey]) {
+      render(tab, state.cache[cacheKey]);
       return;
     }
     if (tab === "transcript") {
@@ -304,7 +308,7 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      state.cache[cacheKey] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -312,6 +316,11 @@ function initDashboard() {
   }
 
   async function loadTranscript() {
+    const cacheKey = "transcript";
+    if (state.cache[cacheKey]) {
+      render("transcript", state.cache[cacheKey]);
+      return;
+    }
     try {
       const res = await fetch(`/api/transcript/${state.jobId}`);
       const data = await res.json();
@@ -319,7 +328,7 @@ function initDashboard() {
         document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", data.error);
         return;
       }
-      state.cache.transcript = data;
+      state.cache[cacheKey] = data;
       render("transcript", data);
     } catch (err) {
       document.getElementById("content-transcript").innerHTML = emptyState("⚠️", "Couldn't load transcript", "Please try again.");
@@ -335,7 +344,7 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
+    // Don't wipe state.cache so previously loaded tabs/languages and transcripts remain cached
     resetPanelLoading(state.activeTab);
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
