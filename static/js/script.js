@@ -275,8 +275,13 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    // Bolt Optimization: Cache key format '${lang}:${tab}' for language-dependent tabs
+    // and 'transcript' for the raw transcript (which is language-agnostic).
+    // This allows instant language toggling and completely avoids redundant API calls.
+    const cacheKey = tab === "transcript" ? "transcript" : `${state.lang}:${tab}`;
+
+    if (state.cache[cacheKey]) {
+      render(tab, state.cache[cacheKey]);
       return;
     }
     if (tab === "transcript") {
@@ -304,7 +309,7 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      state.cache[cacheKey] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -335,7 +340,8 @@ function initDashboard() {
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
+    // Bolt Optimization: Keep state.cache intact so switching back to previously loaded
+    // languages (or switching tabs after translating) renders instantly without API refetches.
     resetPanelLoading(state.activeTab);
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
