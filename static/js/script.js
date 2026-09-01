@@ -275,8 +275,12 @@ function initDashboard() {
   }
 
   async function loadTabContent(tab) {
-    if (state.cache[tab]) {
-      render(tab, state.cache[tab]);
+    // Bolt Optimization: Key state.cache entries per language (${lang}:${tab}) so language switching
+    // reuses already generated/translated responses instead of discarding them and making extra API requests.
+    const cacheKey = tab === "transcript" ? "transcript" : `${state.lang}:${tab}`;
+
+    if (state.cache[cacheKey]) {
+      render(tab, state.cache[cacheKey]);
       return;
     }
     if (tab === "transcript") {
@@ -304,7 +308,7 @@ function initDashboard() {
         document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", data.error || "Please try again.");
         return;
       }
-      state.cache[tab] = data;
+      state.cache[cacheKey] = data;
       render(tab, data);
     } catch (err) {
       document.getElementById(`content-${tab}`).innerHTML = emptyState("⚠️", "Couldn't generate this", "Please check your connection and try again.");
@@ -312,6 +316,10 @@ function initDashboard() {
   }
 
   async function loadTranscript() {
+    if (state.cache.transcript) {
+      render("transcript", state.cache.transcript);
+      return;
+    }
     try {
       const res = await fetch(`/api/transcript/${state.jobId}`);
       const data = await res.json();
@@ -331,12 +339,16 @@ function initDashboard() {
   }
 
   // -------------------------------------------------------
-  // Language selector — re-fetch active (and cached) tabs translated
+  // Language selector — load active tab in new language using language-aware cache keys
   // -------------------------------------------------------
   languageSelect.addEventListener("change", async () => {
     state.lang = languageSelect.value;
-    state.cache = {}; // force refetch in new language
-    resetPanelLoading(state.activeTab);
+    // Bolt Optimization: Preserve state.cache across language toggles so switching back to previously
+    // selected languages renders instantly without wiping cache or triggering redundant HTTP requests.
+    const cacheKey = state.activeTab === "transcript" ? "transcript" : `${state.lang}:${state.activeTab}`;
+    if (!state.cache[cacheKey]) {
+      resetPanelLoading(state.activeTab);
+    }
     await loadTabContent(state.activeTab);
     toast(state.lang === "en" ? "Switched to English" : "Content translated ✨", "success");
   });
