@@ -16,12 +16,16 @@ from youtube_transcript_api._errors import (
     VideoUnavailable,
 )
 
+# Pre-compiled regular expressions for YouTube video ID extraction.
+# Pre-compiling regexes at module load time avoids redundant re.compile overhead
+# on every video ID extraction request.
 YOUTUBE_ID_PATTERNS = [
-    r"(?:youtube\.com\/watch\?v=)([\w-]{11})",
-    r"(?:youtu\.be\/)([\w-]{11})",
-    r"(?:youtube\.com\/embed\/)([\w-]{11})",
-    r"(?:youtube\.com\/shorts\/)([\w-]{11})",
+    re.compile(r"(?:youtube\.com\/watch\?v=)([\w-]{11})"),
+    re.compile(r"(?:youtu\.be\/)([\w-]{11})"),
+    re.compile(r"(?:youtube\.com\/embed\/)([\w-]{11})"),
+    re.compile(r"(?:youtube\.com\/shorts\/)([\w-]{11})"),
 ]
+BARE_ID_PATTERN = re.compile(r"[\w-]{11}")
 
 
 class TranscriptError(Exception):
@@ -31,11 +35,11 @@ class TranscriptError(Exception):
 def extract_video_id(url: str) -> str | None:
     url = url.strip()
     for pattern in YOUTUBE_ID_PATTERNS:
-        match = re.search(pattern, url)
+        match = pattern.search(url)
         if match:
             return match.group(1)
     # Bare 11-character video ID pasted directly
-    if re.fullmatch(r"[\w-]{11}", url):
+    if BARE_ID_PATTERN.fullmatch(url):
         return url
     return None
 
